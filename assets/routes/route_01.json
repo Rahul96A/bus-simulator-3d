@@ -1,0 +1,39 @@
+{
+  "name": "Downtown Loop",
+  "spawn": [0, 0],
+  "width": 8,
+  "path": [
+    [0, 0],
+    [40, 0],
+    [80, 5],
+    [120, 15],
+    [160, 10],
+    [200, -5],
+    [240, 0],
+    [290, 10],
+    [340, 25],
+    [390, 20],
+    [440, 5],
+    [500, 0]
+  ],
+  "stops": [
+    { "name": "Central Station", "at": 0.15, "passengers": 4 },
+    { "name": "Riverside",        "at": 0.40, "passengers": 6 },
+    { "name": "Market Square",    "at": 0.70, "passengers": 5 },
+    { "name": "University",       "at": 0.95, "passengers": 3 }
+  ],
+  "signs": [
+    { "type": "speed50",  "at": 0.05 },
+    { "type": "busStop",  "at": 0.14 },
+    { "type": "speed30",  "at": 0.35 },
+    { "type": "busStop",  "at": 0.69 },
+    { "type": "speed50",  "at": 0.80 }
+  ],
+  "obstacles": [
+    { "type": "cone",    "at": 0.22, "offset":  1.5 },
+    { "type": "cone",    "at": 0.24, "offset":  1.8 },
+    { "type": "cone",    "at": 0.26, "offset":  2.1 },
+    { "type": "barrel",  "at": 0.55, "offset": -2.2 },
+    { "type": "barrier", "at": 0.85, "offset":  2.5 }
+  ]
+}
