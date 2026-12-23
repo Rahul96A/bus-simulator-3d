@@ -1,0 +1,9 @@
+title: "bus-simulator-3d"
+exclude:
+  - ".gitignore"
+  - "README.md"
+  - "assets"
+  - "lib"
+  - "preview"
+  - "pubspec.yaml"
+  - "test"
