@@ -272,13 +272,48 @@ window.addEventListener('unhandledrejection', e => { window.__errs.push({rej: St
 }
 </script>
 <script type="module">
-import * as THREE from 'three';
+// Offer a lightweight route challenge if a browser cannot start the 3D engine.
+function offerRoute(){
+ document.body.innerHTML=`<main style="max-width:720px;margin:auto;padding:6vh 24px;overflow:auto;height:100%">
+ <p style="color:#ffc107;letter-spacing:.12em;font-weight:700">DOWNTOWN LOOP · 2D MODE</p>
+ <h1 style="font-size:clamp(40px,9vw,76px);line-height:1;margin:18px 0">Ride the route</h1>
+ <p style="line-height:1.6;color:#b7bec7">This browser couldn’t start the 3D engine. Play the 2D challenge here, or open this link in a WebGL-enabled browser for the full 3D experience.</p>
+ <div style="margin:30px 0 14px;display:flex;justify-content:space-between;gap:8px"><b id="place"></b><span id="riders"></span></div>
+ <div style="background:#233245;border-radius:12px;position:relative;height:110px;overflow:hidden"><div style="position:absolute;inset:53px 0 auto;border-top:4px dashed #68798e"></div>
+ <div id="stopzone" style="position:absolute;width:15%;height:100%;background:#42d49150;border-inline:2px solid #51d898;text-align:center;padding-top:9px;color:#b5ffdc;font-size:12px">STOP</div>
+ <div id="coach" style="position:absolute;top:41px;width:46px;height:29px;margin-left:-23px;border-radius:6px 10px 6px 6px;background:#ffc107;text-align:center;color:#101a26;font-size:12px;font-weight:bold;line-height:29px;box-shadow:0 4px 0 #05070a">BUS</div></div>
+ <p id="message" aria-live="polite" style="line-height:1.55;min-height:76px;padding:14px 0">Start driving. Stop when the centre of the bus reaches the green zone to pick up passengers.</p>
+ <button class="btn primary" id="drive">Start driving</button> <button class="btn ghost" id="reset2d">Reset</button>
+ <p style="margin-top:28px"><a style="color:#ffc107" href="https://rahul96a.github.io/DevSphere/projects/">Browse projects →</a></p></main>`;
+ const $=id=>document.getElementById(id),dest=['Station Square','Library','Riverside','City Hall'],target=[62,78,56,83];
+ let i=0,count=0,x=6,run=false,frameId,previous;
+ function show(){ $('place').textContent=i<4?(i+1)+'/4 · '+dest[i]:'Route complete';$('riders').textContent=count+' passengers';$('coach').style.left=x+'%';$('stopzone').style.left=((target[i]||80)-7.5)+'%'}
+ function stop(){
+ run=false;cancelAnimationFrame(frameId);let hit=Math.abs(x-target[i])<=7.5;
+ if(hit){count+=4+i;i++}
+ $('message').textContent=i===4?'All four stops served. Great timing!':hit?'Passengers aboard! Continue to the next stop.':'Outside the green zone. Try this stop again.';
+ $('drive').textContent=i===4?'Play again':hit?'Next stop':'Try again';show()
+ }
+ function tick(t){if(!run)return;x+=Math.min(50,t-previous)*(0.024+i*.006);previous=t;show();if(x>=98)stop();else frameId=requestAnimationFrame(tick)}
+ function clear(){cancelAnimationFrame(frameId);run=false;i=0;count=0;x=6;$('message').textContent='Stop the bus in the green zone.';$('drive').textContent='Start driving';show()}
+ $('reset2d').onclick=clear;$('drive').onclick=()=>{if(run){stop();return}if(i===4)clear();run=true;x=6;previous=performance.now();$('drive').textContent='Stop bus';$('message').textContent='Stop in the green zone!';frameId=requestAnimationFrame(tick)};show()
+}
+let THREE,renderer;
+try {
+ const probe=document.createElement('canvas');
+ if(!(probe.getContext('webgl2')||probe.getContext('webgl')))throw Error('WebGL unavailable');
+ THREE=await import('three');
+ renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:true});
+} catch(error) {offerRoute()}
+if(renderer){
+
+
 
 // ============================================================
 // SCENE / RENDERER
 // ============================================================
 const canvas = document.getElementById('gl');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:false, powerPreference:'high-performance', preserveDrawingBuffer:true});
+
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight, false);
 renderer.shadowMap.enabled = true;
@@ -1533,6 +1568,7 @@ window.__audioProbe = () => ({
 
 // Hide loading
 requestAnimationFrame(()=>{ setTimeout(()=>document.getElementById('loading').classList.add('hide'), 200); });
+}
 </script>
 </body>
 </html>
